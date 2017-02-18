@@ -1,11 +1,12 @@
-What is SURVIVOR?
+#What is SURVIVOR?
+
 SURVIVOR incorporates a set of tools to:
 * Simulate SVs and evaluate existing callers
 * Merge and compare SVs within a sample and among populations/samples.
 * Convert different formats to vcf files
 * Summarize the results within vcf files or results from SURVIVOR.
 
-The methods are independent of the underlying sequencing technology or variant caller.
+The methods are independent of the sequencing technology or variant caller.
 
 # Download
 [Newest release](https://github.com/fritzsedlazeck/Sniffles/releases)
@@ -15,8 +16,65 @@ The methods are independent of the underlying sequencing technology or variant c
 [Code (.tar.gz)](https://github.com/fritzsedlazeck/Sniffles/archive/master.tar.gz)
 
 
+# How to build SURVIVOR
+<pre>wget https://github.com/fritzsedlazeck/SURVIVOR/archive/master.tar.gz -O SURVIVOR.tar.gz
+tar xzvf SURVIVOR.tar.gz
+cd SURVIVOR-master/Debug/
+make
+./SURVIVOR
+</pre>
+
 # Quick start
+
 ## Simulate and Evaluate SVs
 
+The simulation of SVs are explained in more detailed here:
+
+To simulate SVs you will need a fasta file.
+Frist, we generate a parameter file:
+<pre>
+./SURVIVOR 1 parameter_file
+</pre>
+We can alter the parameter file. Note the placement of each line is critical so dont add any lines. Just alter the values to what you need. 
+
+Second, we simulate the SVs on a known sequence (e.g. ref.fa), which has to be a fasta file.
+<pre>
+ ./SURVIVOR 1 ref.fa parameter_file 0 simulated
+</pre>
+
+Note we can choose if we want to simulate the reads based on the generated sequence and map these to the original reference genome (option 0) or if we want to use e.g. real reads and map these to the so simulated genome (option 1). 
+The modified fasta file will be named: simulated.fasta. Furthermore, we report the simulated events (simulated.bed) and the insertions sequences (simulated.insertions.fa).
+
+We have been using e.g. Mason as a read simulator but you can use any simulator that you want. 
+
+To evaluate the call set:
+<pre>
+./SURVIVOR 3 caller.vcf simulated.bed 10 eval_res
+</pre>
+
+In the end of the program a line is printed:
+<pre>
+Overall: 20 11/0/0/0/9 0/0/0/0/0 0/0/0/0/0 1 0
+</pre>
+This represents that 20 SVs were simulated. Followed by the true positive (simulated and found) SVs, the false negative (simulated not found) and the false positive (not simulated but found). Each of which is reported by type (Del/DUP/INV/TRA/INS). The second last number is the sensitivity and the last number is the FDR rate. 
 
 ## Comparing SVs within a sample/ Consensus calling
+
+To reduce the false positive rate from some caller while remaining a high sensitivity we suggest to use multiple caller for one sample. For example, we often run Manta, Delly and Lumpy on our short read data. All these methods provide a vcf file as a result.
+
+SURVIVOR can be used to compare and obtain a consensus call set from these vcf files. Note in general SURVIVOR can incorporate any technology or other callers as long as the SVs are represented as a vcf file. 
+
+First, we collect all files that we want to merge in a file.
+<pre>
+ls *vcf > sample_files
+</pre>
+
+Next, we use SURVIVOR to obtain a call set.
+<pre>
+./SURVIVOR 5 sample_files 1000 2 1 1 30 sample_merged.vcf
+</pre>
+
+This will merge all the vcf files specified in sample_files together using a maximum allowed distance of 1kb. Furthermore we ask SURVIVOR only to report calls supported by 2 callers and they have to agree on the type (1) and on the strand (1) of the SV. Note you can change this behavior by altering the numbers from 1 to e.g. 0. In addition, we told SURVIVOR to only compare SV that are at least 30bp long and print the output in sample_merged.vcf.
+
+Note that SURVIVOR will produce further a venn diagram that will not be filtered by the min. number of supporting callers and can be used to visualize the results.
+
