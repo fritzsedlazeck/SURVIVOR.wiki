@@ -9,11 +9,11 @@ SURVIVOR incorporates a set of tools to:
 The methods are independent of the sequencing technology or variant caller.
 
 # Download
-[Newest release](https://github.com/fritzsedlazeck/Sniffles/releases)
+[Newest release](https://github.com/fritzsedlazeck/SURVIVOR/releases)
 
-[Code (.zip)](https://github.com/fritzsedlazeck/Sniffles/archive/master.zip)
+[Code (.zip)](https://github.com/fritzsedlazeck/SURVIVOR/archive/master.zip)
 
-[Code (.tar.gz)](https://github.com/fritzsedlazeck/Sniffles/archive/master.tar.gz)
+[Code (.tar.gz)](https://github.com/fritzsedlazeck/SURVIVOR/archive/master.tar.gz)
 
 
 # How to build SURVIVOR
