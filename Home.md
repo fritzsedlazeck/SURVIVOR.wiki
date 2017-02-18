@@ -26,6 +26,7 @@ make
 
 # Quick start
 
+Here we just list the three top methods implemented in SURVIVOR. See [Methods & Parmater](https://github.com/fritzsedlazeck/SURVIVOR/wiki/Methods-and-Parameter) for a list of all methods and parameter.
 ## Simulate and Evaluate SVs
 
 The simulation of SVs are explained in more detailed here:
@@ -77,4 +78,29 @@ Next, we use SURVIVOR to obtain a call set.
 This will merge all the vcf files specified in sample_files together using a maximum allowed distance of 1kb. Furthermore we ask SURVIVOR only to report calls supported by 2 callers and they have to agree on the type (1) and on the strand (1) of the SV. Note you can change this behavior by altering the numbers from 1 to e.g. 0. In addition, we told SURVIVOR to only compare SV that are at least 30bp long and print the output in sample_merged.vcf.
 
 Note that SURVIVOR will produce further a venn diagram that will not be filtered by the min. number of supporting callers and can be used to visualize the results.
+
+
+## Identify regions of potential falsely called SV.
+In our experiments we often want to filter for tricky to align regions. This is often done by requiring a higher (e.g 20) MQ to filter reads. This will filter out less reliable reads, but there are reads mapping to the same region with a mapping quality higher then e.g. 20. This can result in artificial SV call. We developed this following approach to be more conservative.
+
+First, we extract the low mapping quality reads from our e.g. sorted bam file:
+<pre>
+samtools view -H our.sort.bam > lowMQ.sam
+samtools view our.sort.bam | awk '$5<5 {print $0}' >>  lowMQ.sam
+samtools view -S -b -h lowMQ.sam > lowMQ.bam
+</pre>
+Now we should have a sorted bam file of all the reads that have an MQ <5 (second line awk statement). 
+Next we compute the bp coverage:
+<pre>
+ samtools depth lowMQ.bam >  lowMQ.cov
+</pre>
+
+Next we use SURVIVOR to cluster the coverage track into a bed file for filtering:
+<pre>
+./SURVIVOR 12 lowMQ.cov 10 2 > lowMQ.bed
+</pre>
+Here we allow to cluster regions together that are maximal 10bp away and only consider regions if their coverage is larger then 2. The resulting bed file can be used to filter SV or read file using e.g. bedtools. 
+
+
+
 
