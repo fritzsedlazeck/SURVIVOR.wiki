@@ -31,20 +31,19 @@ Here we just list the three top methods implemented in SURVIVOR. See [Methods & 
 
 The simulation of SVs are explained in more detailed here:  [Methods & Parmater](https://github.com/fritzsedlazeck/SURVIVOR/wiki/Methods-and-Parameter)
 
-To simulate SVs you will need a fasta file.
 Frist, we generate a parameter file:
 <pre>
 ./SURVIVOR 1 parameter_file
 </pre>
-We can alter the parameter file. Note the placement of each line is critical so dont add any lines. Just alter the values to what you need. 
+You can alter the parameter file like any other text file. Note the placement of each line is critical so don't add any lines. Just alter the values to what you need. 
 
-Second, we simulate the SVs on a known sequence (e.g. ref.fa), which has to be a fasta file.
+Second, we simulate the SVs on a given reference sequence (e.g. ref.fa), which has to be a fasta file.
 <pre>
  ./SURVIVOR 1 ref.fa parameter_file 0 simulated
 </pre>
 
-Note we can choose if we want to simulate the reads based on the generated sequence and map these to the original reference genome (option 0) or if we want to use e.g. real reads and map these to the so simulated genome (option 1). 
-The modified fasta file will be named: simulated.fasta. Furthermore, we report the simulated events (simulated.bed) and the insertions sequences (simulated.insertions.fa).
+Note you can choose if we want to simulate the reads based on the generated sequence and map these to the original reference genome (option 0) or if we want to use e.g. real reads and map these to the so simulated genome (option 1). 
+The modified fasta file will be named: simulated.fasta. Furthermore, we report the simulated events (simulated.bed) and the insertion sequences (simulated.insertions.fa).
 
 We have been using e.g. Mason as a read simulator but you can use any simulator that you want. 
 
@@ -53,11 +52,14 @@ To evaluate the call set:
 ./SURVIVOR 3 caller.vcf simulated.bed 10 eval_res
 </pre>
 
+This will evaluate the results of caller.vcf with our previous simulated data set allowing a max. 10bp wobble of the predicted breakpoints. The results are stored in eval_res*.
+
 In the end of the program a line is printed:
 <pre>
 Overall: 20 11/0/0/0/9 0/0/0/0/0 0/0/0/0/0 1 0
 </pre>
-This represents that 20 SVs were simulated. Followed by the true positive (simulated and found) SVs, the false negative (simulated not found) and the false positive (not simulated but found). Each of which is reported by type (Del/DUP/INV/TRA/INS). The second last number is the sensitivity and the last number is the FDR rate. 
+This shows that 20 SVs were simulated. Followed by the true positive (simulated and found) SVs, the false negative (simulated not found) and the false positive (not simulated but found). Each of which is reported by type (Del/DUP/INV/TRA/INS). The second last number is the sensitivity and the last number is the FDR rate. 
+In this particular case we simulated 20 SVs from which 11 deletions and 9 insertions were found again and no SV were missed or additionally reported. 
 
 ## Comparing SVs within a sample/ Consensus calling
 
@@ -77,11 +79,10 @@ Next, we use SURVIVOR to obtain a call set.
 
 This will merge all the vcf files specified in sample_files together using a maximum allowed distance of 1kb. Furthermore we ask SURVIVOR only to report calls supported by 2 callers and they have to agree on the type (1) and on the strand (1) of the SV. Note you can change this behavior by altering the numbers from 1 to e.g. 0. In addition, we told SURVIVOR to only compare SV that are at least 30bp long and print the output in sample_merged.vcf.
 
-Note that SURVIVOR will produce further a venn diagram that will not be filtered by the min. number of supporting callers and can be used to visualize the results.
-
+Note that SURVIVOR will produce further a venn diagram file that will not be filtered by the min. number of supporting callers and can be used to visualize the results.
 
 ## Identify regions of potential falsely called SV.
-In our experiments we often want to filter for tricky to align regions. This is often done by requiring a higher (e.g 20) MQ to filter reads. This will filter out less reliable reads, but there are reads mapping to the same region with a mapping quality higher then e.g. 20. This can result in artificial SV call. We developed this following approach to be more conservative.
+In our experiments we often want to filter for tricky to align regions. This is often done by requiring a higher MQ (e.g 20)  to filter reads. This will filter out less reliable reads, but there are reads mapping to the same region with a mapping quality higher then e.g. 20. This can result in artificial SV call. We developed this following approach to be more conservative.
 
 First, we extract the low mapping quality reads from our e.g. sorted bam file:
 <pre>
