@@ -29,7 +29,7 @@ make
 Here we just list the three top methods implemented in SURVIVOR. See [Methods & Parmater](https://github.com/fritzsedlazeck/SURVIVOR/wiki/Methods-and-Parameter) for a list of all methods and parameter.
 ## Simulate and Evaluate SVs
 
-The simulation of SVs are explained in more detailed here:
+The simulation of SVs are explained in more detailed here:  [Methods & Parmater](https://github.com/fritzsedlazeck/SURVIVOR/wiki/Methods-and-Parameter)
 
 To simulate SVs you will need a fasta file.
 Frist, we generate a parameter file:
