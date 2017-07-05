@@ -50,6 +50,7 @@ Furthermore, SURVIVOR prints on the command line the number of SV per category:
 >DEL/DUP/INV/TRA/INS
 for found, missing and additional as well as the sensitivity as well as the false discovery rate.
 
+The reads are reported with the read name indicating the lest most start position of the read and its strand.
 
 ## 13: Summarize SVs events in VCF file
 
