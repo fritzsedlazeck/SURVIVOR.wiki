@@ -61,7 +61,9 @@ Overall: 20 11/0/0/0/9 0/0/0/0/0 0/0/0/0/0 1 0
 This shows that 20 SVs were simulated. Followed by the true positive (simulated and found) SVs, the false negative (simulated not found) and the false positive (not simulated but found). Each of which is reported by type (Del/DUP/INV/TRA/INS). The second last number is the sensitivity and the last number is the FDR rate. 
 In this particular case we simulated 20 SVs from which 11 deletions and 9 insertions were found again and no SV were missed or additionally reported. 
 
-## Comparing SVs within a sample/ Consensus calling
+Note SURVIVOR also incorporates modlues to simulate reads (see option 2).
+
+## Consensus calling or comparing SVs across samples.
 
 To reduce the false positive rate from some caller while remaining a high sensitivity we suggest to use multiple caller for one sample. For example, we often run Manta, Delly and Lumpy on our short read data. All these methods provide a vcf file as a result.
 
@@ -74,10 +76,12 @@ ls *vcf > sample_files
 
 Next, we use SURVIVOR to obtain a call set.
 <pre>
-./SURVIVOR 5 sample_files 1000 2 1 1 30 sample_merged.vcf
+./SURVIVOR 5 sample_files 1000 2 1 1 0 30 sample_merged.vcf
 </pre>
 
 This will merge all the vcf files specified in sample_files together using a maximum allowed distance of 1kb. Furthermore we ask SURVIVOR only to report calls supported by 2 callers and they have to agree on the type (1) and on the strand (1) of the SV. Note you can change this behavior by altering the numbers from 1 to e.g. 0. In addition, we told SURVIVOR to only compare SV that are at least 30bp long and print the output in sample_merged.vcf.
+
+For simply merging different SV set one can set the minimum required support by caller to 1 instead of 2 and retrieve a union set across all samples.
 
 Note that SURVIVOR will produce further a venn diagram file that will not be filtered by the min. number of supporting callers and can be used to visualize the results.
 
