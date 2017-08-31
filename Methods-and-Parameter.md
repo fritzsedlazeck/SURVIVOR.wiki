@@ -1,7 +1,7 @@
 # Detailed description of the methods and the parameter available
 SURVIVOR incorporates multiple options to simulate/evaluate or simply analyze Structural variations.
 Each module is listed here starting with its ID. To use a specific module use:
->~/workspace/SURVIVOR/Debug/SURVIVOR ID . 
+<pre> ~/workspace/SURVIVOR/Debug/SURVIVOR ID </pre>
 
 If you have further questions please contact me: fritz.sedlazeck@gmail.com
 
