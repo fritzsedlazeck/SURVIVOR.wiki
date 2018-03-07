@@ -33,13 +33,13 @@ The simulation of SVs are explained in more detailed here:  [Methods & Parmater]
 
 Frist, we generate a parameter file:
 <pre>
-./SURVIVOR 1 parameter_file
+./SURVIVOR simSV parameter_file
 </pre>
 You can alter the parameter file like any other text file. Note the placement of each line is critical so don't add any lines. Just alter the values to what you need. 
 
 Second, we simulate the SVs on a given reference sequence (e.g. ref.fa), which has to be a fasta file.
 <pre>
- ./SURVIVOR 1 ref.fa parameter_file 0 simulated
+ ./SURVIVOR simSV ref.fa parameter_file 0.1 0 simulated
 </pre>
 
 Note you can choose if we want to simulate the reads based on the generated sequence and map these to the original reference genome (option 0) or if we want to use e.g. real reads and map these to the so simulated genome (option 1). 
@@ -49,7 +49,7 @@ We have been using e.g. Mason as a read simulator but you can use any simulator 
 
 To evaluate the call set:
 <pre>
-./SURVIVOR 3 caller.vcf simulated.bed 10 eval_res
+./SURVIVOR eval caller.vcf simulated.bed 10 eval_res
 </pre>
 
 This will evaluate the results of caller.vcf with our previous simulated data set allowing a max. 10bp wobble of the predicted breakpoints. The results are stored in eval_res*.
@@ -76,7 +76,7 @@ ls *vcf > sample_files
 
 Next, we use SURVIVOR to obtain a call set.
 <pre>
-./SURVIVOR 5 sample_files 1000 2 1 1 0 30 sample_merged.vcf
+./SURVIVOR merge sample_files 1000 2 1 1 0 30 sample_merged.vcf
 </pre>
 
 This will merge all the vcf files specified in sample_files together using a maximum allowed distance of 1kb. Furthermore we ask SURVIVOR only to report calls supported by 2 callers and they have to agree on the type (1) and on the strand (1) of the SV. Note you can change this behavior by altering the numbers from 1 to e.g. 0. In addition, we told SURVIVOR to only compare SV that are at least 30bp long and print the output in sample_merged.vcf.
@@ -102,7 +102,7 @@ Next we compute the bp coverage:
 
 Next we use SURVIVOR to cluster the coverage track into a bed file for filtering:
 <pre>
-./SURVIVOR 12 lowMQ.cov 10 2 > lowMQ.bed
+./SURVIVOR bincov lowMQ.cov 10 2 > lowMQ.bed
 </pre>
 Here we allow to cluster regions together that are maximal 10bp away and only consider regions if their coverage is larger then 2. The resulting bed file can be used to filter SV or read file using e.g. bedtools. 
 
