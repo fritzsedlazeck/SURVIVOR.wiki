@@ -1,7 +1,7 @@
 # Detailed description of the methods and the parameter available
 SURVIVOR incorporates multiple options to simulate/evaluate or simply analyze Structural variations.
-Each module is listed here starting with its ID. To use a specific module use:
-<pre> ~/workspace/SURVIVOR/Debug/SURVIVOR ID </pre>
+To use a specific module use:
+<pre> SURVIVOR ID </pre>
 
 If you have further questions please contact me: fritz.sedlazeck@gmail.com
 
@@ -36,10 +36,10 @@ The screening module uses a streamed sam file and extracts the underlying read l
 <pre>samtools view your.bam | ~/workspace/SURVIVOR/Debug/SURVIVOR 2 scan 1000 your_error_profile_bwa.txt </pre>
 
 where 1000 is the minimum alignment length to consider. Note that the process can be speed up by subsampling alignments either like this:
-<pre> samtools view -s 0.1 your.bam | ~/workspace/SURVIVOR/Debug/SURVIVOR 2 scan 1000 your_error_profile_bwa.txt
+<pre> samtools view -s 0.1 your.bam | ~/workspace/SURVIVOR/Debug/SURVIVOR scanreads 1000 your_error_profile_bwa.txt
 </pre>
 or by using head:
-<pre> samtools view -s 0.1 your.bam | head -n 10000 |  ~/workspace/SURVIVOR/Debug/SURVIVOR 2 scan 1000 your_error_profile_bwa.txt</pre>
+<pre> samtools view -s 0.1 your.bam | head -n 10000 |  ~/workspace/SURVIVOR/Debug/SURVIVOR scanreads 1000 your_error_profile_bwa.txt</pre>
 
 ### 2.2 Read simulation
 If you want to skip the previous part: I put two error profiles for Oxford NAnopore (based on NA12878) and Pacbio (HG002 GiaB) into the folder. 
@@ -58,7 +58,7 @@ for found, missing and additional as well as the sensitivity as well as the fals
 
 The reads are reported with the read name indicating the lest most start position of the read and its strand.
 
-## 5: Merge or consensus calling from multiple SV VCF files
+## 4: Merge or consensus calling from multiple SV VCF files
 SURVIVOR can be used to compare and obtain a consensus call set from these vcf files. Note in general SURVIVOR can incorporate any technology or other callers as long as the SVs are represented as a vcf file. 
 
 First, we collect all files that we want to merge in a file.
@@ -68,47 +68,36 @@ ls *vcf > sample_files
 
 Next, we use SURVIVOR to obtain a call set.
 <pre>
-./SURVIVOR 5 sample_files 1000 2 1 1 0 30 sample_merged.vcf
+./SURVIVOR merge sample_files 1000 2 1 1 0 30 sample_merged.vcf
 </pre>
 
 This will merge all the vcf files specified in sample_files together using a maximum allowed distance of 1kb. Furthermore we ask SURVIVOR only to report calls supported by 2 callers and they have to agree on the type (1) and on the strand (1) of the SV. Note you can change this behavior by altering the numbers from 1 to e.g. 0. In addition, we told SURVIVOR to only compare SV that are at least 30bp long and print the output in sample_merged.vcf.
 
 For simply merging different SV set one can set the minimum required support by caller to 1 instead of 2 and retrieve a union set across all samples.
 
-## 6: Overlaps a VCF file with a GTF file
-This is outdated. A newer version can be found here: https://github.com/fritzsedlazeck/SURVIVOR_ant
+## 5: Filter  SV calls
+This module helps to filter down raw SVs calls based on multiple features. 
+<pre>~/workspace/SURVIVOR/Debug/SURVIVOR filter my_SV.vcf bad_regions.bed 50 -1 0.01 10 my_SV.filterd.vcf </pre>
 
-## 7: Filter delly based SV calls
-This module helps to filter down raw Delly calls based on multiple features. 
+This module filters an existing VCF file based on multiple options. It can filter out SVs overlapping with certain regions ("bad_region.bed"), requiring certain size ranges (min 50bp, max not defined -1), certain allele frequency (here 0.01 -> 1%AF) and that the event is at least supported by n (here 10) reads. The output will be written in my_SV.filtered.vcf (as an example).
 
-## 8: Converts a vcf SV calls file to BEDPE file
+
+## 6: Converts a vcf SV calls file to BEDPE file
 This module takes any vcf file and converts the content to a BEDPE file giving a minimum and maximum size of a SV.
-<pre>~/workspace/SURVIVOR/Debug/SURVIVOR 8 my_SV.vcf 0 -1 output.bedpe </pre>
+<pre>~/workspace/SURVIVOR/Debug/SURVIVOR vcftobed my_SV.vcf 0 -1 output.bedpe </pre>
 
 You can disable the filtering by setting it to -1;
 
-## 9: Convert a bed file to VCF file
+## 7: Convert a bed file to VCF file
 This module helps to convert a bed file (consisting of chr\tstart\tstop) into a vcf file assuming all entries of the bed file are of a certain SV type.
-<pre> ~/workspace/SURVIVOR/Debug/SURVIVOR 9 input.bed DEL out_del.vcf </pre>
+<pre> ~/workspace/SURVIVOR/Debug/SURVIVOR bedtovcf input.bed DEL out_del.vcf </pre>
 
 The resulting vcf file can be used by SURVIVOR or by any other method. 
 
-## 10: Convert PBHoney output to vcf file . 
-Takes the PBHoney output file from tails and convert it to vcf given a minimum size (e.g. 10bp). 
-<pre> ~/workspace/SURVIVOR/Debug/SURVIVOR 10 tails 10 my.vcf </pre>
 
-## 11: Converts the Assemblytics output file to vcf.
-Takes the Assemblytics output file from tails and convert it to vcf given a minimum size (e.g. 10bp). 
-<pre> ~/workspace/SURVIVOR/Debug/SURVIVOR 11 assemblytics.txt 10 my.vcf </pre>
-
-## 12: Summarizes a coverage file to bed file
+## 8: Summarizes a coverage file to bed file
 This option is used to cluster positions with bad mapping quality to regions for filtering out SVs that could be false positives. The coverage file is assumed to be from samtools for example:    
 <pre> samtools depth your_MQ0.bam > your_MQ0.cov
- ~/workspace/SURVIVOR/Debug/SURVIVOR 12 your_MQ0.cov 1000 2 > my_MQ0_cov.bed </pre>
+ ~/workspace/SURVIVOR/Debug/SURVIVOR stats your_MQ0.cov 1000 2 > my_MQ0_cov.bed </pre>
 
 Here we cluster together any positions that have at least 2 reads with MQ0 and are not further then 1kbp apart.
-
-## 13: Summarize SVs events in VCF file . 
-
-This is a method to extracts stats based on a vcf file for SVs. SURVIVOR reports the length distributions per SV type as well as the number of SV across each CHR and the overall numbers of SVs in the vcf file. To adopt to special constrains SURVIVOR allows to filter for certain lengths of events. 
-
