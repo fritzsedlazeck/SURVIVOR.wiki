@@ -1,4 +1,4 @@
-#What is SURVIVOR?
+# What is SURVIVOR?
 
 SURVIVOR incorporates a set of tools to:
 * Simulate SVs and evaluate existing callers
