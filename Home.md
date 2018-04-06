@@ -69,7 +69,7 @@ To reduce the false positive rate from some caller while remaining a high sensit
 
 SURVIVOR can be used to compare and obtain a consensus call set from these vcf files. Note in general SURVIVOR can incorporate any technology or other callers as long as the SVs are represented as a vcf file. 
 
-First, we collect all files that we want to merge in a file.
+First, we collect all files that we want to merge in a file. You might want to consider sorting the vcf files prior to merging.
 <pre>
 ls *vcf > sample_files
 </pre>
