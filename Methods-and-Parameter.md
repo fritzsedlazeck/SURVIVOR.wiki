@@ -75,6 +75,9 @@ This will merge all the vcf files specified in sample_files together using a max
 
 For simply merging different SV set one can set the minimum required support by caller to 1 instead of 2 and retrieve a union set across all samples.
 
+SURVIVOR reports overlapping tags with `SUPP= `and `SUPP_VEC=` which represents the number of samples carrying the SV and which sample (0/1 per sample in the same order as the genotype columns). **NOTE ./. or 0/0 is not counted as supporting a variant.**
+
+
 ## 5: Filter  SV calls
 This module helps to filter down raw SVs calls based on multiple features. 
 <pre>~/workspace/SURVIVOR/Debug/SURVIVOR filter my_SV.vcf bad_regions.bed 50 -1 0.01 10 my_SV.filterd.vcf </pre>
