@@ -59,7 +59,7 @@ In the end of the program a line is printed:
 Overall: 20 11/0/0/0/9 0/0/0/0/0 0/0/0/0/0 1 0
 </pre>
 This shows that 20 SVs were simulated. Followed by the true positive (simulated and found) SVs, the false negative (simulated not found) and the false positive (not simulated but found). Each of which is reported by type (Del/DUP/INV/TRA/INS). The second last number is the sensitivity and the last number is the FDR rate. 
-In this particular case we simulated 20 SVs from which 11 deletions and 9 insertions were found again and no SV were missed or additionally reported. 
+In this particular case, we simulated 20 SVs from which 11 deletions and 9 insertions were found again and no SV were missed or additionally reported. 
 
 Note SURVIVOR also incorporates modlues to simulate reads (see option 2).
 
@@ -83,10 +83,53 @@ This will merge all the vcf files specified in sample_files together using a max
 
 For simply merging different SV set one can set the minimum required support by caller to 1 instead of 2 and retrieve a union set across all samples.
 
-Note that SURVIVOR will produce further a venn diagram file that will not be filtered by the min. number of supporting callers and can be used to visualize the results.
+
+## Plotting the comparison of multiple input VCF files after merging.
+
+After the merge, you can use the merged vcf file to obtain a graphical representation of the overlaps. 
+
+**If you have many VCF files that you want to compare:**
+The first step is to obtain a pairwise comparison matrix like this:
+
+ `./SURVIVOR genComp sample_merged.vcf sample_merged.mat.txt`
+
+
+Subsequently you can read this file into R and plot it with a heatmap function. 
+For example: 
+
+
+`t=read.table("sample_merged.mat.txt",header=F)`
+
+`dst <- data.matrix(t(t))`
+
+`image(1:nrow(dst), 1:ncol(dst),log(dst), col=rev(heat.colors(10)),axes=F, xlab="", ylab="")`
+
+`grid(col='black',nx=nrow(dst),ny=ncol(dst),lty=1)`
+
+
+You will need to modify the code with labels etc.
+
+**If you just have a less than 5 VCF files:**
+
+Extract the overlap information like this:
+
+
+`perl -ne 'print "\n" if /SUPP_VEC=([^,;]+)/'  sample_merged.vcf | sed -e 's/\(.\)/\1 /g' > sample_merged_overlapp.txt`
+
+
+This will extract the string from the support vector representing 0 or 1 depending on if a sample/ input VCF file supports an SV or not. The sed command will add a space between every character, which is needed for R. 
+
+Next, I am using the R package called VennDiagram. You need to install/download it for your R instance. 
+
+`library(VennDiagram)`
+
+`venn.diagram(list(Sample1=which(t[,1]==1), His=which(t[,2]==1), AA=which(t[,3]==1)) ,  fill = c("gray", "orange" ,"blue") , alpha = c(0.5, 0.5, 0.5), cex = 2, lty =2, filename = "my_sample_overlapp.tiff");`
+
+
+You need to **adjust this R code** if you have more than 3 samples by extending the list, fill and alpha variable. 
 
 ## Identify regions of potential falsely called SV.
-In our experiments we often want to filter for tricky to align regions. This is often done by requiring a higher MQ (e.g 20)  to filter reads. This will filter out less reliable reads, but there are reads mapping to the same region with a mapping quality higher then e.g. 20. This can result in artificial SV call. We developed this following approach to be more conservative.
+In our experiments, we often want to filter for tricky to align regions. This is often done by requiring a higher MQ (e.g 20)  to filter reads. This will filter out less reliable reads, but there are reads mapping to the same region with a mapping quality higher than e.g. 20. This can result in artificial SV call. We developed this following approach to be more conservative.
 
 First, we extract the low mapping quality reads from our e.g. sorted bam file:
 <pre>
@@ -105,6 +148,7 @@ Next we use SURVIVOR to cluster the coverage track into a bed file for filtering
 ./SURVIVOR bincov lowMQ.cov 10 2 > lowMQ.bed
 </pre>
 Here we allow to cluster regions together that are maximal 10bp away and only consider regions if their coverage is larger then 2. The resulting bed file can be used to filter SV or read file using e.g. bedtools. 
+
 
 
 
