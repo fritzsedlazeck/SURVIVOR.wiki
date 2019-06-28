@@ -114,7 +114,7 @@ You will need to modify the code with labels etc.
 Extract the overlap information like this:
 
 
-`perl -ne 'print "\n" if /SUPP_VEC=([^,;]+)/'  sample_merged.vcf | sed -e 's/\(.\)/\1 /g' > sample_merged_overlapp.txt`
+`perl -ne 'print "$1\n" if /SUPP_VEC=([^,;]+)/'  sample_merged.vcf | sed -e 's/\(.\)/\1 /g' > sample_merged_overlapp.txt`
 
 
 This will extract the string from the support vector representing 0 or 1 depending on if a sample/ input VCF file supports an SV or not. The sed command will add a space between every character, which is needed for R. 
